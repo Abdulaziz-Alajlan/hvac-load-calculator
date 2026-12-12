@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office load calculator – London | MECH 410</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1324);--ink:light-dark(#0B2559,#e6ecf6);--sub:light-dark(#4a5d82,#a7b6cf);--rule:light-dark(#dfe5ef,#25344f);--soft:light-dark(#f1f4f9,#121e35);--band:light-dark(#0B2559,#10285a);--teal:light-dark(#0b8077,#38c1b5);--orange:light-dark(#d26a12,#f29a4a);--grey:light-dark(#8791a3,#8d98ab);--violet:light-dark(#6b4fc8,#a690ff);--slate:light-dark(#5b6b85,#9fb0cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h2{font-size:24px;line-height:1.15;margin:0 0 4px}
+.note{color:var(--sub);font-size:14px;margin:0 0 12px}
+button,select,input{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:22px 0 26px}
+.top h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 8px}
+.top p{margin:0;color:#d5e0f3;max-width:760px}
+.top .who{font-size:14px;margin-top:10px;color:#b9c8e3}
+</style>
+<header class="top"><div class="wrap">
+<h1>How much air conditioning does a London office need?</h1>
+<p>Set up one to four rooms, turn the building and try some upgrades. The hour-by-hour heat balance of our MECH 410 calculator runs in your browser and updates at once.</p>
+<p class="who">Abdulaziz Ajlan · Mohammed Murad · Mohammed Aljalahma · Jawad Rajab · Instructor: Dr. Abdallah Samad · American University of Bahrain</p>
+</div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-block:20px 8px}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:0 0 14px}
+.kpi b{display:block;font-size:clamp(34px,6vw,52px);line-height:1;font-weight:700}
+.kpi span{display:block;font-size:14px;color:var(--sub)}
+.kpi.cool b{color:var(--ink)}.kpi.heat b{color:var(--teal)}
+.city{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:8px}
+.city label{font-weight:700}
+select{min-height:44px;font-size:16px;padding:6px 10px;border:1.5px solid var(--ink);border-radius:10px;background:var(--bg)}
+.clim{font-size:14px;color:var(--sub);margin:0}
+#plan{width:100%;height:auto;display:block;max-height:440px}
+.plancap{font-size:13px;color:var(--sub);margin:4px 0 0}
+</style>
+<section class="wrap hero">
+<div>
+  <div class="city"><b style="font-size:20px">London, UK</b><span class="clim">Heathrow weather station</span></div>
+  <p class="clim" id="clim"></p>
+  <div class="kpis" style="margin-top:16px">
+    <div class="kpi cool"><b id="kCool">–</b><span id="kCoolS">peak cooling</span></div>
+    <div class="kpi heat"><b id="kHeat">–</b><span id="kHeatS">design heating</span></div>
+    <div class="kpi"><b id="kTime" style="font-size:clamp(26px,4vw,36px)">–</b><span>hour of the cooling peak</span></div>
+    <div class="kpi"><b id="kArea" style="font-size:clamp(26px,4vw,36px)">–</b><span id="kAreaS">cooling per floor area</span></div>
+  </div>
+</div>
+<figure style="margin:0">
+  <svg id="plan" viewBox="0 0 640 340" role="img" aria-label="Plan of the office"></svg>
+  <figcaption class="plancap">Plan view, north up. Windows in teal; the sun is shown where it stands at the office's peak hour.</figcaption>
+</figure>
+</section>
+
+<style>
+.panel{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding-block:8px 22px}
+@media(min-width:900px){.panel{grid-template-columns:380px minmax(0,1fr)}}
+.ctrl h3{font-size:18px;margin:18px 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-width:44px;min-height:44px;padding:0 12px;border:1.5px solid var(--ink);background:var(--bg);border-radius:10px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:disabled{opacity:.3;cursor:not-allowed}
+.room{border:1.5px solid var(--rule);border-radius:14px;padding:12px;margin:10px 0;background:var(--soft)}
+.room header{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.room select{flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;flex-wrap:wrap}
+.row>span{font-size:15px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);background:var(--bg);font-size:20px;line-height:1;cursor:pointer}
+.step output{min-width:62px;text-align:center;font-weight:700}
+.tog{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.tog input{width:22px;height:22px;margin-top:2px;accent-color:var(--teal);flex:none}
+.tog small{display:block;color:var(--sub)}
+input[type=range]{width:100%;accent-color:var(--ink);height:32px}
+.reset{margin-top:14px;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--sub);background:none;cursor:pointer}
+</style>
+<section class="wrap panel">
+<div class="ctrl" id="ctrl">
+  <h3 style="margin-top:0">Number of rooms</h3>
+  <div class="seg" id="nRooms"></div>
+  <p class="note" style="margin-top:6px">Rooms sit side by side, first room at the west end. Every outer wall and the roof are exposed.</p>
+  <div id="rooms"></div>
+  <h3>Turn the building</h3>
+  <input type="range" id="rot" min="0" max="315" step="45" aria-label="Building rotation">
+  <p class="note" id="rotTxt"></p>
+  <h3>Indoor temperature in summer</h3>
+  <input type="range" id="ti" min="22" max="27" step="1" aria-label="Indoor temperature">
+  <p class="note" id="tiTxt"></p>
+  <h3>Upgrades</h3>
+  <div id="ups"></div>
+  <button class="reset" id="reset">Back to the project office</button>
+</div>
+
+<div>
+<style>
+.chart{position:relative}
+.chart svg{width:100%;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1.5px solid var(--ink);border-radius:8px;padding:6px 9px;font-size:13px;line-height:1.35;white-space:nowrap;display:none;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:4px 0 8px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+  <h2 id="hTitle">Cooling load hour by hour</h2>
+  <p class="note" id="hNote"></p>
+  <div class="legend" id="leg"></div>
+  <div class="chart" id="hc"><svg id="hsvg" height="320"></svg><div class="tip" id="tip"></div></div>
+
+<style>
+.bars{display:grid;gap:7px;margin-top:10px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:22px;border-radius:0 6px 6px 0;min-width:2px}
+.bar b{text-align:right}
+@media(max-width:520px){.bar{grid-template-columns:110px minmax(0,1fr) 52px;font-size:14px}}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 5px 0 12px;vertical-align:-1px}
+</style>
+  <h2 style="margin-top:28px" id="bTitle">What makes up the peak</h2>
+  <p class="note"><span class="sw" style="background:var(--teal);margin-left:0"></span>walls, roof and windows <span class="sw" style="background:var(--orange)"></span>people, lights and equipment <span class="sw" style="background:var(--grey)"></span>outside air leaking in</p>
+  <div class="bars" id="bars"></div>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}
+th,td{padding:8px;border-bottom:1px solid var(--rule);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{border-bottom:2px solid var(--ink)}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sub)}.stack td:empty{display:none}}
+</style>
+  <h2 style="margin-top:28px">Room by room</h2>
+  <table class="stack"><thead><tr><th>Room</th><th>Floor</th><th>Peak cooling</th><th>When</th><th>W/m²</th><th>Heating</th></tr></thead><tbody id="tbl"></tbody></table>
+  <p class="note" id="tblNote" style="margin-top:8px"></p>
+<style>
+.cities{margin-top:28px}
+.cbars{display:grid;gap:8px;margin-top:12px}
+.cb{display:grid;grid-template-columns:200px minmax(0,1fr) 52px 52px;gap:10px;align-items:center;font-size:15px}
+.cb .t{height:20px;border-radius:0 6px 6px 0;background:var(--teal)}
+.cb.base .t{background:var(--ink)}.cb.base{font-weight:700}
+.cb .c,.cb .d{text-align:right}.cb .d{color:var(--teal);font-weight:700}
+@media(max-width:560px){.cb{grid-template-columns:118px minmax(0,1fr) 48px 44px;font-size:13px}}
+</style>
+<div class="cities">
+<h2>What each upgrade does to your office</h2>
+<p class="note">Peak cooling in kW with each upgrade on its own, for the rooms and rotation you set. The last bar has all four upgrades together.</p>
+<div class="cbars" id="cbars"></div>
+</div>
+</div>
+</section>
+
+
+
+<style>
+.how{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding-block:28px 18px}
+@media(min-width:900px){.how{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.how h3{margin:0 0 6px;font-size:19px}
+.how p{margin:0 0 8px}
+.big{font-size:40px;font-weight:700;line-height:1;display:block;margin:6px 0 2px}
+footer{border-top:1px solid var(--rule);padding-block:16px 34px;font-size:14px;color:var(--sub)}
+footer a,.how a{color:var(--teal)}
+</style>
+<section class="wrap how">
+<div>
+<h3>What it calculates</h3>
+<p>For a clear design day on 21 July, every hour: sun on each wall, roof and window, heat soaking through the brick and concrete, outside air leaking in, and the heat of people, lights and computers. The largest hour sizes the air conditioner. Heating is sized for a cold winter night with no sun and no people.</p>
+</div>
+<div>
+<h3>Is it right?</h3>
+<p>Our MATLAB calculator reproduces textbook Example 8-16 [1] to within</p>
+<span class="big">−0.07 %</span>
+<p>at the peak (15,691 against 15,701 Btu/hr), 0.10 % on average over 24 hours. This page runs the same method in JavaScript: the London project office gives 9.22 kW cooling and 10.10 kW heating, the same as MATLAB.</p>
+</div>
+<div>
+<h3>Where the numbers come from</h3>
+<p>Method from the course textbook and lecture slides [1, 2], room data from the project description [3], materials from Incropera [5], weather from NOAA Engineering Weather Data for London Heathrow [6].</p>
+<p><a id="refLink" href="#">Full reference list (PDF)</a></p>
+</div>
+</section>
+<footer class="wrap">MECH 410 HVAC, Fall 2026 · American University of Bahrain. Times are GMT, hour ending (add 1 h for British Summer Time). Results are for a single-storey office with the rooms in one row; they are a design estimate, not a substitute for a full HVAC design.</footer>
+
+<script src="engine.js"></script>
+<script>
+{
+const REF_URL = 'references.pdf';
+const CITY = {id:'london', name:'London, UK', tz:'GMT', site:HVAC.siteFromEWD({lat:51.48,lon:-0.45,lon_std:0,pin:29.87,cool:[79,64,13,9.3,90],heat:[28,27,6.3,45]})};
+const TYPES = {
+  manager: {label:"Manager's office", ew:4, ns:5, win:1.5, people:1, qs:72, ql:45, pcs:1, extra:0, sch:'Office', leak:0.010/1.5},
+  meeting: {label:'Meeting room', ew:6, ns:5, win:2.5, people:6, qs:72, ql:45, pcs:0, extra:274, sch:'Meeting', leak:0.020/2.5},
+  open:    {label:'Open office', ew:7, ns:5, win:3.0, people:5, qs:73, ql:59, pcs:4, extra:160, sch:'Office', leak:0.025/3.0},
+  reception:{label:'Reception', ew:4, ns:5, win:2.0, people:2, qs:73, ql:59, pcs:1, extra:0, sch:'Office', leak:0.015/2.0}
+};
+const PC_W = 216;                       // desktop 200 W x 0.9 + monitor 40 W x 0.9
+const RCOL = ['var(--teal)', 'var(--orange)', 'var(--violet)', 'var(--slate)'];
+const FACE = ['N', 'E', 'S', 'W'], BASE = {N:0, E:90, S:180, W:270};
+const D8 = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+const D8s = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+const dirOf = a => D8[Math.round((((a % 360) + 360) % 360) / 45) % 8];
+const dirS = a => D8s[Math.round((((a % 360) + 360) % 360) / 45) % 8];
+const UPS = [
+  {id:'wall', t:'Insulate the walls', s:'50 mm of insulation board in the brick wall'},
+  {id:'roof', t:'Thicker roof insulation', s:'100 mm instead of 50 mm'},
+  {id:'blinds', t:'Interior blinds', s:'block 40 % of the sun through the glass'},
+  {id:'light', t:'Light-coloured walls and roof', s:'absorb 30 % of the sun instead of 60 %'}
+];
+const mk = (type, win) => { const t = TYPES[type]; return {type, ew:t.ew, ns:t.ns, win, ww:t.win, people:t.people, pcs:t.pcs}; };
+const DEF = () => ({rot:0, ti:24, up:{wall:false, roof:false, blinds:false, light:false},
+  rooms:[mk('open','W'), mk('meeting','S'), mk('manager','E')]});
+let S;
+try { S = JSON.parse(localStorage.getItem('mech410-london') || 'null'); } catch (e) { S = null; }
+if (!S || !S.rooms || !S.up) S = DEF();
+const save = () => { try { localStorage.setItem('mech410-london', JSON.stringify(S)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kw = w => (w / 1000).toFixed(w < 10000 ? 2 : 1);
+const hr = h => String(h - 1).padStart(2, '0') + ':00–' + String(h).padStart(2, '0') + ':00';
+const fmt = (x, d) => x.toFixed(d).replace('-', '−');
+
+function walls(i, n, r) {
+  return {N:r.ew, S:r.ew, W: i === 0 ? r.ns : 0, E: i === n - 1 ? r.ns : 0};
+}
+function fixWindows() {
+  const n = S.rooms.length;
+  S.rooms.forEach((r, i) => { const w = walls(i, n, r); if (!w[r.win]) r.win = 'S'; r.ww = Math.min(r.ww, (r.win === 'N' || r.win === 'S' ? r.ew : r.ns) - 0.5); });
+}
+function buildP(site, st) {
+  const P = HVAC.defaults();
+  P.site = site; P.rotation = st.rot; P.t_i = st.ti;
+  if (st.up.wall) P.wall_layers[1][0] = 0.05;
+  if (st.up.roof) P.roof_layers[1][0] = 0.10;
+  if (st.up.blinds) P.iac = 0.6;
+  if (st.up.light) { P.alpha_wall = 0.3; P.alpha_roof = 0.3; }
+  const n = st.rooms.length;
+  P.rooms = st.rooms.map((r, i) => { const t = TYPES[r.type];
+    return {name:t.label, ns:r.ns, ew:r.ew, height:3, walls:walls(i, n, r), win:r.win, win_w:r.ww, win_h:1.5,
+      leak:t.leak * r.ww, people:r.people, q_sens:t.qs, q_lat:t.ql, equip_W:r.pcs * PC_W + t.extra, sch:t.sch}; });
+  return P;
+}
+
+// ---------- controls ----------
+$('ups').innerHTML = UPS.map(u => `<label class="tog"><input type="checkbox" id="up_${u.id}"><span><b>${u.t}</b><small>${u.s}</small></span></label>`).join('');
+$('refLink').href = REF_URL;
+
+function drawControls() {
+  $('rot').value = S.rot; $('ti').value = S.ti;
+  UPS.forEach(u => $('up_' + u.id).checked = !!S.up[u.id]);
+  $('nRooms').innerHTML = [1, 2, 3, 4].map(k => `<button data-n="${k}" aria-pressed="${k === S.rooms.length}">${k}</button>`).join('');
+  const n = S.rooms.length;
+  $('rooms').innerHTML = S.rooms.map((r, i) => {
+    const w = walls(i, n, r);
+    const opts = Object.keys(TYPES).map(k => `<option value="${k}"${k === r.type ? ' selected' : ''}>${TYPES[k].label}</option>`).join('');
+    const sides = FACE.map(f => `<button data-i="${i}" data-win="${f}" aria-pressed="${r.win === f}" ${w[f] ? '' : 'disabled'} title="Wall facing ${dirOf(BASE[f] + S.rot)}">${dirS(BASE[f] + S.rot)}</button>`).join('');
+    const st = (k, v, u) => `<span class="step"><button data-i="${i}" data-k="${k}" data-d="-1" aria-label="less">−</button><output>${v}${u}</output><button data-i="${i}" data-k="${k}" data-d="1" aria-label="more">+</button></span>`;
+    return `<div class="room"><header><span class="dot" style="background:${RCOL[i]}"></span><select data-i="${i}" aria-label="Room ${i + 1} type">${opts}</select></header>
+      <div class="row"><span>Width × depth</span><span style="display:flex;gap:6px;flex-wrap:wrap">${st('ew', r.ew, ' m')}${st('ns', r.ns, ' m')}</span></div>
+      <div class="row"><span>Window faces</span><span class="seg">${sides}</span></div>
+      <div class="row"><span>Window width</span>${st('ww', r.ww, ' m')}</div>
+      <div class="row"><span>People</span>${st('people', r.people, '')}</div>
+      <div class="row"><span>Computers</span>${st('pcs', r.pcs, '')}</div></div>`;
+  }).join('');
+  $('rotTxt').textContent = S.rot ? `Turned ${S.rot}° clockwise: the long side that faced south now faces ${dirOf(180 + S.rot)}.` : 'As designed: long sides face north and south.';
+  $('tiTxt').textContent = `${S.ti} °C, 50 % relative humidity. In winter the office is heated to 22 °C.`;
+}
+const LIM = {ew:[2, 12, 0.5], ns:[2, 10, 0.5], ww:[0.5, 6, 0.5], people:[0, 30, 1], pcs:[0, 20, 1]};
+$('ctrl').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.n) {
+    const k = +b.dataset.n;
+    while (S.rooms.length < k) S.rooms.push(mk(['manager', 'reception', 'meeting', 'open'][S.rooms.length % 4], 'E'));
+    while (S.rooms.length > k) S.rooms.pop();
+    fixWindows();
+  } else if (b.dataset.win) { S.rooms[+b.dataset.i].win = b.dataset.win; fixWindows(); }
+  else if (b.dataset.k) {
+    const r = S.rooms[+b.dataset.i], k = b.dataset.k, L = LIM[k];
+    r[k] = Math.round(Math.min(L[1], Math.max(L[0], r[k] + L[2] * b.dataset.d)) * 10) / 10;
+    fixWindows();
+  } else if (b.id === 'reset') { S = DEF(); }
+  else return;
+  update();
+});
+$('ctrl').addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('select[data-i]')) { const i = +t.dataset.i, old = S.rooms[i]; S.rooms[i] = mk(t.value, old.win); fixWindows(); }
+  else if (t.id.startsWith('up_')) S.up[t.id.slice(3)] = t.checked;
+  else return;
+  update();
+});
+$('rot').addEventListener('input', e => { S.rot = +e.target.value; update(); });
+$('ti').addEventListener('input', e => { S.ti = +e.target.value; update(); });
+
+// ---------- plan view ----------
+function drawPlan(R, site) {
+  const n = S.rooms.length, totW = S.rooms.reduce((a, r) => a + r.ew, 0), maxD = Math.max(...S.rooms.map(r => r.ns));
+  const th = S.rot * Math.PI / 180, bwm = Math.abs(totW * Math.cos(th)) + Math.abs(maxD * Math.sin(th)), bhm = Math.abs(totW * Math.sin(th)) + Math.abs(maxD * Math.cos(th));
+  const sc = Math.min(440 / bwm, 260 / bhm, 40), bw = bwm * sc, bh = bhm * sc, VW = Math.max(bw + 300, 480), VH = bh + 150, cx = VW / 2, cy = VH / 2;
+  const ell = (a, d) => [cx + (bw / 2 + d) * Math.sin(a), cy - (bh / 2 + d * 0.62) * Math.cos(a)];
+  const T = (x, y) => [cx + x * Math.cos(th) - y * Math.sin(th), cy + x * Math.sin(th) + y * Math.cos(th)];
+  const pts = a => a.map(p => T(p[0], p[1]).map(v => v.toFixed(1)).join(',')).join(' ');
+  const short = t => TYPES[t].label.replace("Manager's office", 'Manager').replace('Meeting room', 'Meeting');
+  const fs = Math.min(21, ...S.rooms.map(r => sc * Math.min(r.ew, r.ns) / (0.6 * short(r.type).length + 1)));
+  let x0 = -totW * sc / 2, g = '', lab = '';
+  S.rooms.forEach((r, i) => {
+    const w = r.ew * sc, d = r.ns * sc, y0 = -d / 2;
+    g += `<polygon points="${pts([[x0, y0], [x0 + w, y0], [x0 + w, y0 + d], [x0, y0 + d]])}" fill="var(--soft)" stroke="var(--ink)" stroke-width="2.5"/>`;
+    const ww = r.ww * sc, c = [x0 + w / 2, y0 + d / 2];
+    const seg = {N:[[c[0] - ww / 2, y0], [c[0] + ww / 2, y0]], S:[[c[0] - ww / 2, y0 + d], [c[0] + ww / 2, y0 + d]],
+                 W:[[x0, c[1] - ww / 2], [x0, c[1] + ww / 2]], E:[[x0 + w, c[1] - ww / 2], [x0 + w, c[1] + ww / 2]]}[r.win];
+    const a = T(...seg[0]), b = T(...seg[1]);
+    g += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--teal)" stroke-width="9" stroke-linecap="round"/>`;
+    const p = T(...c), z = R.rooms[i];
+    const nm = short(r.type);
+    lab += `<circle cx="${p[0]}" cy="${p[1] - fs * 1.5}" r="${fs * 0.38}" fill="${RCOL[i]}"/><text x="${p[0]}" y="${p[1] + fs * 0.25}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="700" fill="var(--ink)">${esc(nm)}</text><text x="${p[0]}" y="${p[1] + fs * 1.35}" text-anchor="middle" font-size="${(fs * 0.92).toFixed(1)}" fill="var(--sub)">${kw(z.peak)} kW</text>`;
+    x0 += w;
+  });
+  // north arrow, wind, sun
+  let deco = `<g transform="translate(34,44)"><line x1="0" y1="24" x2="0" y2="-16" stroke="var(--ink)" stroke-width="3"/><path d="M-8,-8 L0,-26 L8,-8 Z" fill="var(--ink)"/><text x="0" y="48" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">N</text></g>`;
+  const wd = site.wind_dir * Math.PI / 180, [wx, wy] = ell(wd, 104), [wx2, wy2] = ell(wd, 44);
+  deco += `<line x1="${wx}" y1="${wy}" x2="${wx2}" y2="${wy2}" stroke="var(--sub)" stroke-width="3.5" marker-end="url(#ah)"/><text x="${(wx + wx2) / 2}" y="${(wy + wy2) / 2 - 12}" text-anchor="middle" font-size="18" fill="var(--sub)">wind</text>`;
+  const az = R.solar.azi[R.bld.peakHour - 1];
+  if (az !== null) {
+    const sa = az * Math.PI / 180, [sx, sy] = ell(sa, 42);
+    deco += `<g transform="translate(${sx},${sy})"><circle r="15" fill="#f2b705"/>${[0,45,90,135,180,225,270,315].map(k => `<line x1="${17 * Math.cos(k * Math.PI / 180)}" y1="${17 * Math.sin(k * Math.PI / 180)}" x2="${23 * Math.cos(k * Math.PI / 180)}" y2="${23 * Math.sin(k * Math.PI / 180)}" stroke="#f2b705" stroke-width="3" stroke-linecap="round"/>`).join('')}</g>`;
+  }
+  $('plan').setAttribute('viewBox', `0 0 ${VW.toFixed(0)} ${VH.toFixed(0)}`);
+  $('plan').innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="var(--sub)"/></marker></defs>${deco}${g}${lab}`;
+}
+
+// ---------- hourly chart ----------
+let last = null;
+function drawHourly() {
+  if (!last) return;
+  const R = last.R, svg = $('hsvg'), W = svg.clientWidth || 600, H = 320, m = {l:44, r:12, t:10, b:40};
+  const series = R.rooms.map((z, i) => ({v:z.cool, c:RCOL[i], w:2.5, name:TYPES[S.rooms[i].type].label}));
+  series.push({v:R.bld.cool, c:'var(--ink)', w:4.5, name:'Whole office'});
+  const ymax = Math.max(1, ...R.bld.cool) / 1000, step = ymax > 12 ? 4 : ymax > 6 ? 2 : 1, top = Math.ceil(ymax / step) * step;
+  const X = h => m.l + (h - 1) / 23 * (W - m.l - m.r), Y = v => m.t + (1 - v / 1000 / top) * (H - m.t - m.b);
+  let s = '';
+  for (let y = 0; y <= top + 1e-9; y += step) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(y * 1000)}" y2="${Y(y * 1000)}" stroke="var(--rule)"/><text x="${m.l - 8}" y="${Y(y * 1000) + 4}" text-anchor="end" font-size="12" fill="var(--sub)">${y}</text>`;
+  for (let h = 3; h <= 24; h += 3) s += `<text x="${X(h)}" y="${H - m.b + 18}" text-anchor="middle" font-size="12" fill="var(--sub)">${h}</text>`;
+  s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="var(--sub)">Hour of day (hour ending), ${esc(last.city.tz)}</text><text transform="translate(12,${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--sub)">kW</text>`;
+  series.forEach(se => s += `<polyline fill="none" stroke="${se.c}" stroke-width="${se.w}" stroke-linejoin="round" points="${se.v.map((v, i) => X(i + 1).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}"/>`);
+  const ph = R.bld.peakHour;
+  s += `<circle cx="${X(ph)}" cy="${Y(R.bld.peak)}" r="6" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`;
+  s += `<line id="xh" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--sub)" stroke-dasharray="3 3" style="display:none"/><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" id="hit"/>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+  $('leg').innerHTML = series.map(se => `<span><i style="background:${se.c};height:${se.w}px"></i>${esc(se.name)}</span>`).join('');
+  const tip = $('tip'), xh = $('xh');
+  const move = ev => {
+    const p = ev.touches ? ev.touches[0] : ev, bx = svg.getBoundingClientRect();
+    const h = Math.min(24, Math.max(1, Math.round((p.clientX - bx.left - m.l) / (W - m.l - m.r) * 23) + 1));
+    xh.setAttribute('x1', X(h)); xh.setAttribute('x2', X(h)); xh.style.display = '';
+    tip.innerHTML = `<b>${hr(h)}</b><br>` + series.slice().reverse().map(se => `<span style="color:${se.c}">■</span> ${esc(se.name)}: ${kw(se.v[h - 1])} kW`).join('<br>') + `<br><span style="color:var(--sub)">Outside ${fmt(R.wx[h - 1].T, 1)} °C</span>`;
+    tip.style.display = 'block';
+    const left = X(h) + 14 + tip.offsetWidth > W ? X(h) - 14 - tip.offsetWidth : X(h) + 14;
+    tip.style.left = left + 'px'; tip.style.top = '8px';
+  };
+  const out = () => { tip.style.display = 'none'; xh.style.display = 'none'; };
+  const hit = $('hit');
+  hit.addEventListener('mousemove', move); hit.addEventListener('touchstart', move, {passive:true});
+  hit.addEventListener('touchmove', move, {passive:true}); hit.addEventListener('mouseleave', out); hit.addEventListener('touchend', out);
+}
+const ro = new ResizeObserver(drawHourly); ro.observe($('hsvg'));
+
+// ---------- main update ----------
+let cityTimer = 0;
+function update() {
+  save(); drawControls();
+  const city = CITY, site = city.site, P = buildP(site, S);
+  const R = HVAC.loads(P), Hd = HVAC.heating(P);
+  last = {R, Hd, city};
+  const b = R.bld, h = b.peakHour;
+  $('clim').textContent = `Design day: up to ${fmt(site.t_d, 1)} °C on 21 July (daily range ${site.DR} K), wind ${site.wind} m/s from the ${dirOf(site.wind_dir)}. Winter design: ${fmt(site.heat.t_o, 1)} °C.`;
+  $('kCool').textContent = kw(b.peak) + ' kW';
+  $('kCoolS').textContent = `peak cooling, ${(b.peak / 3517).toFixed(1)} tons of refrigeration`;
+  $('kHeat').textContent = kw(Hd.total) + ' kW';
+  $('kHeatS').textContent = Hd.total > 1 ? `design heating at ${fmt(site.heat.t_o, 1)} °C outside` : 'no heating needed';
+  $('kTime').textContent = hr(h);
+  $('kArea').textContent = Math.round(b.peak / b.area) + ' W/m²';
+  $('kAreaS').textContent = `cooling per m² of floor (${Math.round(b.area)} m²)`;
+  $('hNote').textContent = `Sensible ${kw(b.peakSens)} kW + latent ${kw(b.peakLat)} kW at the peak. The office peaks ${Math.round(100 * (1 - b.peak / R.sumRoomPeaks))} % below the sum of the room peaks because the rooms peak at different hours.`;
+  drawPlan(R, site); drawHourly();
+  // components at the office peak
+  const c = b.comp[h - 1];
+  const parts = [['Sun through windows', c[3], 'var(--teal)'], ['Walls', c[0], 'var(--teal)'], ['Roof', c[1], 'var(--teal)'], ['Window conduction', c[2], 'var(--teal)'],
+                 ['People', c[5] + c[9], 'var(--orange)'], ['Lights', c[6], 'var(--orange)'], ['Equipment', c[7], 'var(--orange)'], ['Air leaking in', c[4] + c[8], 'var(--grey)']]
+                 .sort((a, b2) => b2[1] - a[1]);
+  const pmax = Math.max(...parts.map(p => Math.abs(p[1])), 1);
+  $('bTitle').textContent = `What makes up the ${kw(b.peak)} kW peak`;
+  $('bars').innerHTML = parts.map(p => `<div class="bar"><span>${p[0]}</span><span><span class="t" style="display:block;width:${Math.max(0, p[1]) / pmax * 100}%;background:${p[2]}"></span></span><b>${kw(p[1])}</b></div>`).join('');
+  $('tbl').innerHTML = R.rooms.map((z, i) => `<tr><td><span class="dot" style="display:inline-block;width:10px;height:10px;background:${RCOL[i]};margin-right:6px"></span>${esc(z.name)}</td><td>${z.area} m²</td><td>${kw(z.peak)} kW</td><td>${hr(z.peakHour)}</td><td>${Math.round(z.peak / z.area)}</td><td>${kw(Hd.rooms[i].total)} kW</td></tr>`).join('')
+    + `<tr class="tot"><td>Whole office</td><td>${Math.round(b.area)} m²</td><td>${kw(b.peak)} kW</td><td>${hr(h)}</td><td>${Math.round(b.peak / b.area)}</td><td>${kw(Hd.total)} kW</td></tr>`;
+  $('tblNote').textContent = `Times in GMT (add 1 h for British Summer Time). Heating: walls, roof, windows, floor edge and air leakage at ${fmt(site.heat.t_o, 1)} °C, with no sun and no people.`;
+  clearTimeout(cityTimer);
+  cityTimer = setTimeout(() => {
+    const base = b.peak, runs = [['Your office as set', null]].concat(UPS.map(u => [u.t, u.id]), [['All four upgrades', 'all']]);
+    const res = runs.map(([t, id]) => {
+      if (!id) return {t, v:base};
+      const st = JSON.parse(JSON.stringify(S));
+      if (id === 'all') UPS.forEach(u => st.up[u.id] = true); else st.up[id] = true;
+      return {t, v:HVAC.loads(buildP(site, st)).bld.peak};
+    });
+    $('cbars').innerHTML = res.map((r, i) => `<div class="cb${i === 0 ? ' base' : ''}"><span>${esc(r.t)}</span><span><span class="t" style="display:block;width:${r.v / base * 100}%"></span></span><span class="c">${kw(r.v)}</span><span class="d">${i ? (r.v < base - 1 ? '−' + Math.round(100 * (1 - r.v / base)) + ' %' : '0 %') : ''}</span></div>`).join('');
+  }, 120);
+}
+update();
+}
+</script>
+</body>
+</html>
